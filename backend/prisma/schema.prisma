@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+enum OrderStatus {
+  PENDING
+  SELESAI
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nama      String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(100)
+  password  String   @db.VarChar(100) // hash bcrypt, bukan teks asli
+  role      Role     @default(CUSTOMER)
+  createdAt DateTime @default(now())
+  orders    Order[]
+
+  @@map("users")
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  nama     String    @unique @db.VarChar(100)
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id         Int         @id @default(autoincrement())
+  nama       String      @db.VarChar(150)
+  harga      Int // rupiah
+  stok       Int
+  categoryId Int
+  createdAt  DateTime    @default(now())
+  category   Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  items      OrderItem[]
+
+  @@index([categoryId])
+  @@map("products")
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  userId    Int
+  total     Int
+  status    OrderStatus @default(PENDING)
+  createdAt DateTime    @default(now())
+  user      User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items     OrderItem[]
+
+  @@index([userId])
+  @@map("orders")
+}
+
+// Tabel penghubung many-to-many: orders <-> products
+model OrderItem {
+  orderId   Int
+  productId Int
+  qty       Int
+  harga     Int // harga produk saat dipesan
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([orderId, productId])
+  @@index([productId])
+  @@map("order_items")
+}

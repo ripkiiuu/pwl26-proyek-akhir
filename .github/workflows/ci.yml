@@ -1,0 +1,40 @@
+# CI sederhana: memastikan backend valid dan frontend bisa di-build di setiap push/PR.
+# Tes otomatis (bonus 5%) bisa ditambahkan di sini nanti.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx prisma validate
+        env:
+          DATABASE_URL: mysql://user:pass@localhost:3306/ci
+      - run: npm test --if-present
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_API_URL: https://contoh.invalid/api

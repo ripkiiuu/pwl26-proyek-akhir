@@ -1,0 +1,8 @@
+# Uji API dengan ekstensi VS Code "REST Client".
+@base = http://localhost:3000/api
+
+### Cek API hidup
+GET {{base}}/health
+
+### Route yang tidak ada -> 404 dari errorHandler
+GET {{base}}/tidak-ada
