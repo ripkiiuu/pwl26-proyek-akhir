@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
+    "start:prod": "prisma migrate deploy && node src/server.js",
     "dev": "node --watch src/server.js",
+    "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:seed": "node prisma/seed.js"
+    "db:seed": "node prisma/seed.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
@@ -16,6 +19,7 @@
     "cors": "^2.8.5",
     "dotenv": "16.6.1",
     "express": "5.1.0",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^8.1.0",
     "joi": "17.13.9",
     "jsonwebtoken": "^9.0.3"

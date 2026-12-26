@@ -1,5 +1,4 @@
-# CI sederhana: memastikan backend valid dan frontend bisa di-build di setiap push/PR.
-# Tes otomatis (bonus 5%) bisa ditambahkan di sini nanti.
+# CI: setiap push/PR ke main, cek skema Prisma, jalankan tes backend, dan build frontend.
 name: CI
 
 on:
@@ -10,6 +9,8 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: mysql://user:pass@localhost:3306/ci # dummy, tes tidak memakai database
     defaults:
       run:
         working-directory: backend
@@ -20,9 +21,7 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npx prisma validate
-        env:
-          DATABASE_URL: mysql://user:pass@localhost:3306/ci
-      - run: npm test --if-present
+      - run: npm test
 
   frontend:
     runs-on: ubuntu-latest
