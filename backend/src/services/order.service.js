@@ -1,7 +1,18 @@
 // Logika pesanan.
-// checkout: Rifqy. Fungsi daftar/detail/ubah status: Sri (ditambahkan di file ini).
+// checkout: Rifqy. getMine, getAll, getById, updateStatus: Sri.
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/AppError.js';
+
+// Data yang ikut diambil bersama pesanan: item-itemnya + nama produk.
+const denganItem = {
+  items: { include: { product: { select: { id: true, nama: true } } } },
+};
+
+// Untuk admin: ikutkan juga siapa pemesannya (tanpa password).
+const denganItemDanUser = {
+  ...denganItem,
+  user: { select: { id: true, nama: true, email: true } },
+};
 
 // Checkout = TRANSAKSI. Tiga hal harus berhasil semua, atau semuanya dibatalkan (rollback):
 //   1. kurangi stok setiap produk          (tabel products)
@@ -50,7 +61,49 @@ export async function checkout(userId, items) {
           })),
         },
       },
-      include: { items: { include: { product: { select: { id: true, nama: true } } } } },
+      include: denganItem,
     });
+  });
+}
+
+// Pesanan milik customer yang sedang login, terbaru di atas.
+export function getMine(userId) {
+  return prisma.order.findMany({
+    where: { userId },
+    include: denganItem,
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+// Semua pesanan (untuk admin), bisa difilter status: ?status=PENDING
+export function getAll(status) {
+  return prisma.order.findMany({
+    where: status ? { status } : {},
+    include: denganItemDanUser,
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+// Detail satu pesanan.
+// Customer hanya boleh melihat pesanannya sendiri. Kalau bukan miliknya, kita jawab 404
+// (bukan 403) supaya orang tidak bisa menebak-nebak ID pesanan milik orang lain.
+export async function getById(id, user) {
+  const order = await prisma.order.findUnique({ where: { id }, include: denganItemDanUser });
+  if (!order || (user.role === 'CUSTOMER' && order.userId !== user.id)) {
+    throw new AppError(404, 'PESANAN_TIDAK_DITEMUKAN', 'Pesanan tidak ditemukan');
+  }
+  return order;
+}
+
+// Ubah status pesanan (admin).
+export async function updateStatus(id, status) {
+  const order = await prisma.order.findUnique({ where: { id } });
+  if (!order) {
+    throw new AppError(404, 'PESANAN_TIDAK_DITEMUKAN', 'Pesanan tidak ditemukan');
+  }
+  return prisma.order.update({
+    where: { id },
+    data: { status },
+    include: denganItemDanUser,
   });
 }
