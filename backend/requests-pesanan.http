@@ -1,0 +1,61 @@
+# Uji endpoint pesanan (Sri) dengan ekstensi VS Code "REST Client".
+# Jalankan dulu: npm run db:seed, lalu buat minimal 1 pesanan lewat checkout.
+@base = http://localhost:3000/api
+
+### Login customer
+# @name loginCustomer
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "customer@petalia.test", "password": "Customer123!" }
+
+### Login admin
+# @name loginAdmin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@petalia.test", "password": "Admin123!" }
+
+@tokenCustomer = {{loginCustomer.response.body.data.token}}
+@tokenAdmin = {{loginAdmin.response.body.data.token}}
+
+### Buat pesanan contoh (checkout) -> 201
+POST {{base}}/orders
+Authorization: Bearer {{tokenCustomer}}
+Content-Type: application/json
+
+{ "items": [ { "productId": 1, "qty": 1 } ] }
+
+### Pesanan saya (customer) -> 200
+GET {{base}}/orders/me
+Authorization: Bearer {{tokenCustomer}}
+
+### Semua pesanan (admin) -> 200
+GET {{base}}/orders
+Authorization: Bearer {{tokenAdmin}}
+
+### Filter pesanan yang belum selesai (admin) -> 200
+GET {{base}}/orders?status=PENDING
+Authorization: Bearer {{tokenAdmin}}
+
+### Customer mencoba melihat semua pesanan -> 403
+GET {{base}}/orders
+Authorization: Bearer {{tokenCustomer}}
+
+### Detail pesanan -> 200 (customer hanya miliknya, selain itu 404)
+GET {{base}}/orders/1
+Authorization: Bearer {{tokenCustomer}}
+
+### Tandai selesai (admin) -> 200
+PATCH {{base}}/orders/1/status
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "status": "SELESAI" }
+
+### Status tidak dikenal -> 400
+PATCH {{base}}/orders/1/status
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "status": "DIKIRIM" }

@@ -1,0 +1,7 @@
+.daftar-pesanan { display: grid; gap: 1rem; }
+.kepala-pesanan { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.kepala-pesanan h2 { margin: 0; font-size: 1.1rem; }
+.status { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+.status-pending { background: #fff3e0; color: #8a4b00; }
+.status-selesai { background: #e8f5e9; color: #1b5e20; }
+.filter { max-width: 260px; }
