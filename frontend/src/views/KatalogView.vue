@@ -1,10 +1,77 @@
 <script setup>
-// TODO (Ade): ambil GET /products dan /categories, filter kategori, state loading/kosong/error
+import { ref, onMounted } from 'vue';
+import { api } from '../api.js';
+
+const produk = ref([]);
+const kategori = ref([]);
+const categoryId = ref('');
+const search = ref('');
+const loading = ref(true);
+const error = ref('');
+
+const rupiah = (n) => 'Rp ' + n.toLocaleString('id-ID');
+
+async function muatProduk() {
+  loading.value = true;
+  error.value = '';
+  try {
+    const query = new URLSearchParams();
+    if (categoryId.value) query.set('categoryId', categoryId.value);
+    if (search.value.trim()) query.set('search', search.value.trim());
+    produk.value = await api(`/products?${query}`);
+  } catch (err) {
+    error.value = err.message;
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function muatKategori() {
+  try {
+    kategori.value = await api('/categories');
+  } catch (err) {
+    error.value = err.message;
+  }
+}
+
+onMounted(async () => {
+  await muatProduk();
+  await muatKategori();
+});
 </script>
 
 <template>
   <section>
     <h1>Katalog Buket</h1>
-    <p class="muted">Halaman ini dikerjakan oleh Ade.</p>
+
+    <form @submit.prevent="muatProduk">
+      <label>
+        Kategori
+        <select v-model="categoryId" @change="muatProduk">
+          <option value="">Semua kategori</option>
+          <option v-for="k in kategori" :key="k.id" :value="k.id">{{ k.nama }}</option>
+        </select>
+      </label>
+      <label>
+        Cari produk
+        <input v-model="search" type="search" maxlength="150" placeholder="Nama buket" />
+      </label>
+      <button type="submit" :disabled="loading">Cari</button>
+    </form>
+
+    <p v-if="loading">Memuat produk...</p>
+    <div v-else-if="error">
+      <p class="error">{{ error }}</p>
+      <button type="button" @click="muatProduk">Coba lagi</button>
+    </div>
+    <p v-else-if="produk.length === 0" class="muted">Belum ada produk yang cocok.</p>
+    <div v-else class="grid">
+      <article v-for="p in produk" :key="p.id" class="card">
+        <h3>{{ p.nama }}</h3>
+        <p class="muted">{{ p.category.nama }}</p>
+        <p><strong>{{ rupiah(p.harga) }}</strong></p>
+        <p>{{ p.stok > 0 ? `Stok: ${p.stok}` : 'Stok habis' }}</p>
+      </article>
+    </div>
   </section>
 </template>
