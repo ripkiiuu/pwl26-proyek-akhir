@@ -11,10 +11,11 @@ import AdminPesananView from '../views/AdminPesananView.vue';
 import NotFoundView from '../views/NotFoundView.vue';
 
 // meta.role: halaman hanya untuk role tersebut. Tanpa meta.role = publik.
+// meta.tamu: halaman khusus yang belum login (login/register).
 const routes = [
   { path: '/', component: KatalogView },
-  { path: '/login', component: LoginView },
-  { path: '/register', component: RegisterView },
+  { path: '/login', component: LoginView, meta: { tamu: true } },
+  { path: '/register', component: RegisterView, meta: { tamu: true } },
   { path: '/pesan', component: PesanView, meta: { role: 'CUSTOMER' } },
   { path: '/pesanan-saya', component: PesananSayaView, meta: { role: 'CUSTOMER' } },
   { path: '/admin/produk', component: AdminProdukView, meta: { role: 'ADMIN' } },
@@ -31,8 +32,15 @@ const router = createRouter({
 // Catatan: ini hanya untuk kenyamanan tampilan. Keamanan sebenarnya tetap dicek di backend.
 router.beforeEach((to) => {
   const { user } = useAuth();
+
+  // Sudah login tapi membuka login/register -> arahkan ke halaman utama.
+  if (to.meta.tamu && user.value) return '/';
+
   if (!to.meta.role) return true; // halaman publik
-  if (!user.value) return '/login'; // belum login
+
+  // Belum login -> ke login, lalu kembali ke halaman ini setelah berhasil login.
+  if (!user.value) return { path: '/login', query: { redirect: to.fullPath } };
+
   if (user.value.role !== to.meta.role) return '/'; // role tidak sesuai
   return true;
 });

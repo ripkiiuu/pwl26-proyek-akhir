@@ -1,4 +1,5 @@
 # Uji API dengan ekstensi VS Code "REST Client".
+# Jalankan dulu: npm run db:seed (membuat akun admin & customer contoh).
 @base = http://localhost:3000/api
 
 ### Cek API hidup
@@ -6,3 +7,90 @@ GET {{base}}/health
 
 ### Route yang tidak ada -> 404 dari errorHandler
 GET {{base}}/tidak-ada
+
+############ AUTH (Rifqy) ############
+
+### Register akun baru -> 201 (kirim kedua kali -> 409 EMAIL_SUDAH_TERDAFTAR)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "nama": "Pembeli Baru", "email": "pembeli@petalia.test", "password": "Rahasia123!" }
+
+### Register data salah -> 400 VALIDASI_GAGAL
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "nama": "A", "email": "bukan-email", "password": "123" }
+
+### Login customer -> 200, simpan token
+# @name loginCustomer
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "customer@petalia.test", "password": "Customer123!" }
+
+### Login admin -> 200, simpan token
+# @name loginAdmin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@petalia.test", "password": "Admin123!" }
+
+### Login password salah -> 401 LOGIN_GAGAL
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "customer@petalia.test", "password": "salah" }
+
+@tokenCustomer = {{loginCustomer.response.body.data.token}}
+@tokenAdmin = {{loginAdmin.response.body.data.token}}
+
+### Data akun yang login -> 200
+GET {{base}}/auth/me
+Authorization: Bearer {{tokenCustomer}}
+
+### Tanpa token -> 401 TOKEN_DIPERLUKAN
+GET {{base}}/auth/me
+
+### Token palsu -> 401 TOKEN_TIDAK_VALID
+GET {{base}}/auth/me
+Authorization: Bearer ini.token.palsu
+
+############ OTORISASI ROLE ############
+
+### Customer mencoba tambah produk -> 403 AKSES_DITOLAK
+POST {{base}}/products
+Authorization: Bearer {{tokenCustomer}}
+Content-Type: application/json
+
+{ "nama": "Coba", "harga": 10000, "stok": 1, "categoryId": 1 }
+
+### Admin tambah produk -> 201
+POST {{base}}/products
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "nama": "Buket Uji", "harga": 10000, "stok": 3, "categoryId": 1 }
+
+############ CHECKOUT / TRANSAKSI (Rifqy) ############
+
+### Checkout -> 201 (stok produk berkurang)
+POST {{base}}/orders
+Authorization: Bearer {{tokenCustomer}}
+Content-Type: application/json
+
+{ "items": [ { "productId": 1, "qty": 1 }, { "productId": 3, "qty": 2 } ] }
+
+### Stok tidak cukup -> 409 STOK_TIDAK_CUKUP, dan TIDAK ada stok yang berkurang (rollback)
+POST {{base}}/orders
+Authorization: Bearer {{tokenCustomer}}
+Content-Type: application/json
+
+{ "items": [ { "productId": 1, "qty": 1 }, { "productId": 2, "qty": 100 } ] }
+
+### Admin tidak boleh checkout -> 403
+POST {{base}}/orders
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "items": [ { "productId": 1, "qty": 1 } ] }
