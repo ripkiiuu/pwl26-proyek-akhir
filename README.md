@@ -15,6 +15,7 @@ mengelola kategori, produk, dan status pesanan.
 
 - Frontend: https://petalia-pink.vercel.app
 - API: https://petalia-api-production.up.railway.app (cek: https://petalia-api-production.up.railway.app/api/health)
+- Laporan PDF: [docs/Laporan-pwl26-petalia.pdf](docs/Laporan-pwl26-petalia.pdf)
 
 Panduan deploy langkah demi langkah: [docs/DEPLOY.md](docs/DEPLOY.md)
 
@@ -22,6 +23,7 @@ Panduan deploy langkah demi langkah: [docs/DEPLOY.md](docs/DEPLOY.md)
 
 - **Backend:** Node.js 20, Express 5, Prisma 6, MySQL, Joi, bcrypt, JWT, helmet, express-rate-limit
 - **Frontend:** Vue 3, Vue Router, Vite
+- **Pengujian & CI:** node:test, Playwright, GitHub Actions
 - **Deploy:** Railway (API + MySQL), Vercel (frontend)
 
 Desain lengkap (ERD, endpoint, halaman): [docs/DESAIN.md](docs/DESAIN.md)
@@ -162,8 +164,6 @@ AI digunakan sebagai alat bantu belajar. Setiap anggota mempelajari dan memeriks
 
 | Anggota | Alat AI yang dipakai | Dipakai untuk bagian apa | Yang dicek, diuji, atau diubah sendiri |
 |---|---|---|---|
-| Muhammad Rifqy Habibi | Claude | Penjelasan konsep dan langkah pengerjaan, disertai contoh kode sebagai referensi untuk auth, checkout, halaman terkait, serta konfigurasi deploy dan CI | Menguji login, hak akses, dan checkout; memeriksa hasil deploy dan pipeline CI |
+| Muhammad Rifqy Habibi | Claude, Antigravity (Gemini) | Penjelasan konsep dan referensi kode untuk auth, checkout, halaman terkait, konfigurasi deploy Railway & Vercel, tes E2E Playwright, CI, serta audit Web Vitals & WCAG 2.2 | Menjalankan 19 tes unit/regresi & 2 tes E2E, menguji login, hak akses, dan checkout; memeriksa hasil deploy live, pipeline CI hijau, serta pengukuran Lighthouse sebelum & sesudah perbaikan |
 | Ade Ratu Safitri | Claude | Penjelasan konsep dan langkah pengerjaan, disertai contoh kode sebagai referensi untuk CRUD kategori dan produk; bantuan bahan laporan dan tes audit | Menguji tambah, ubah, dan hapus data; mencocokkan isi laporan dengan aplikasi |
 | Sri Zul'aini Ulya | Claude | Penjelasan konsep dan langkah pengerjaan, disertai contoh kode sebagai referensi untuk fitur pesanan; bantuan menyusun README.md dan audit kualitas | Menguji daftar pesanan dan ubah status; mencocokkan README dengan kode |
-
-Link website: https://petalia-pink.vercel.app/
