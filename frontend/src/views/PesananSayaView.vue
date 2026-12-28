@@ -31,7 +31,7 @@ onMounted(muat);
 
     <p v-if="loading">Memuat pesanan...</p>
     <div v-else-if="error">
-      <p class="error">{{ error }}</p>
+      <p class="error" role="alert">{{ error }}</p>
       <button type="button" @click="muat">Coba lagi</button>
     </div>
     <div v-else-if="pesanan.length === 0" class="card">

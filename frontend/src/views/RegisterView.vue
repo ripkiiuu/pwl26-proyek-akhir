@@ -46,13 +46,30 @@ async function daftar() {
     <h1>Daftar Akun</h1>
 
     <form class="card" novalidate @submit.prevent="daftar">
-      <label>Nama <input v-model="form.nama" maxlength="100" autocomplete="name" /></label>
-      <label>Email <input v-model="form.email" type="email" maxlength="100" autocomplete="email" /></label>
-      <label>
-        Password <span class="muted">(minimal 8 karakter)</span>
-        <input v-model="form.password" type="password" autocomplete="new-password" />
-      </label>
-      <label>Ulangi password <input v-model="form.ulangi" type="password" autocomplete="new-password" /></label>
+      <div class="field">
+        <label for="register-nama">Nama</label>
+        <input id="register-nama" v-model="form.nama" maxlength="100" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="register-email">Email</label>
+        <input id="register-email" v-model="form.email" type="email" maxlength="100" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="register-password">Password</label>
+        <span id="register-password-hint" class="muted field-hint">Minimal 8 karakter</span>
+        <input
+          id="register-password"
+          v-model="form.password"
+          type="password"
+          autocomplete="new-password"
+          aria-describedby="register-password-hint"
+          required
+        />
+      </div>
+      <div class="field">
+        <label for="register-ulangi">Ulangi password</label>
+        <input id="register-ulangi" v-model="form.ulangi" type="password" autocomplete="new-password" required />
+      </div>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <button type="submit" :disabled="loading">{{ loading ? 'Memproses...' : 'Daftar' }}</button>
     </form>

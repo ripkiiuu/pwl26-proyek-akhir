@@ -12,9 +12,10 @@ function keluar() {
 </script>
 
 <template>
+  <a href="#konten-utama" class="skip-link visually-hidden">Lewati ke konten utama</a>
   <header class="nav">
     <RouterLink to="/" class="brand">Petalia</RouterLink>
-    <nav>
+    <nav aria-label="Utama">
       <RouterLink to="/">Katalog</RouterLink>
       <template v-if="user?.role === 'CUSTOMER'">
         <RouterLink to="/pesan">Pesan</RouterLink>
@@ -29,7 +30,7 @@ function keluar() {
     </nav>
   </header>
 
-  <main class="container">
+  <main id="konten-utama" class="container">
     <RouterView />
   </main>
 </template>

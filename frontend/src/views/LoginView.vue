@@ -45,8 +45,14 @@ async function masuk() {
     <p v-if="route.query.daftar" class="sukses">Akun berhasil dibuat. Silakan login.</p>
 
     <form class="card" novalidate @submit.prevent="masuk">
-      <label>Email <input v-model="email" type="email" autocomplete="email" /></label>
-      <label>Password <input v-model="password" type="password" autocomplete="current-password" /></label>
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input id="login-email" v-model="email" type="email" autocomplete="email" required />
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input id="login-password" v-model="password" type="password" autocomplete="current-password" required />
+      </div>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <button type="submit" :disabled="loading">{{ loading ? 'Memproses...' : 'Login' }}</button>
     </form>

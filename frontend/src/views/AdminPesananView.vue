@@ -47,27 +47,35 @@ onMounted(muat);
   <section>
     <h1>Kelola Pesanan</h1>
 
-    <label class="filter">
-      Tampilkan
-      <select v-model="filter" @change="muat">
+    <div class="field filter">
+      <label for="filter-status">Tampilkan</label>
+      <select id="filter-status" v-model="filter" @change="muat">
         <option value="">Semua pesanan</option>
         <option value="PENDING">Belum selesai</option>
         <option value="SELESAI">Selesai</option>
       </select>
-    </label>
+    </div>
 
     <p v-if="errorAksi" class="error" role="alert">{{ errorAksi }}</p>
 
     <p v-if="loading">Memuat pesanan...</p>
     <div v-else-if="error">
-      <p class="error">{{ error }}</p>
+      <p class="error" role="alert">{{ error }}</p>
       <button type="button" @click="muat">Coba lagi</button>
     </div>
     <p v-else-if="pesanan.length === 0" class="muted">Tidak ada pesanan.</p>
 
     <table v-else>
+      <caption class="visually-hidden">Daftar semua pesanan pelanggan</caption>
       <thead>
-        <tr><th>No.</th><th>Pemesan</th><th>Isi Pesanan</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
+        <tr>
+          <th scope="col">No.</th>
+          <th scope="col">Pemesan</th>
+          <th scope="col">Isi Pesanan</th>
+          <th scope="col">Total</th>
+          <th scope="col">Status</th>
+          <th scope="col">Aksi</th>
+        </tr>
       </thead>
       <tbody>
         <tr v-for="o in pesanan" :key="o.id">
@@ -87,6 +95,7 @@ onMounted(muat);
               v-if="o.status === 'PENDING'"
               type="button"
               :disabled="memproses === o.id"
+              :aria-label="`Tandai Selesai pesanan #${o.id}`"
               @click="ubahStatus(o, 'SELESAI')"
             >
               {{ memproses === o.id ? 'Menyimpan...' : 'Tandai Selesai' }}
@@ -96,6 +105,7 @@ onMounted(muat);
               type="button"
               class="link"
               :disabled="memproses === o.id"
+              :aria-label="`Batalkan selesai pesanan #${o.id}`"
               @click="ubahStatus(o, 'PENDING')"
             >
               Batalkan selesai

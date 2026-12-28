@@ -71,15 +71,16 @@ onMounted(muatProduk);
 
     <p v-if="loading">Memuat produk...</p>
     <div v-else-if="errorMuat">
-      <p class="error">{{ errorMuat }}</p>
+      <p class="error" role="alert">{{ errorMuat }}</p>
       <button type="button" @click="muatProduk">Coba lagi</button>
     </div>
     <p v-else-if="produk.length === 0" class="muted">Belum ada produk yang bisa dipesan.</p>
 
     <form v-else novalidate @submit.prevent="pesan">
       <table>
+        <caption class="visually-hidden">Daftar produk buket untuk dipesan</caption>
         <thead>
-          <tr><th>Produk</th><th>Harga</th><th>Stok</th><th>Jumlah</th></tr>
+          <tr><th scope="col">Produk</th><th scope="col">Harga</th><th scope="col">Stok</th><th scope="col">Jumlah</th></tr>
         </thead>
         <tbody>
           <tr v-for="p in produk" :key="p.id">

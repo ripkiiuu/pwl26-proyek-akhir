@@ -62,15 +62,58 @@ npm run dev                 # http://localhost:5173
 
 ## Tes Otomatis
 
+### Backend (Unit & Regresi Keamanan)
+
 ```bash
 cd backend
 npm test
 ```
 
-Berisi unit test middleware `requireAuth`/`requireRole`, unit test validasi, dan tes regresi
-keamanan (role tidak bisa diselundupkan saat register, token palsu/`alg: none` ditolak, customer
-tidak bisa mengakses fitur admin). Tes dijalankan otomatis oleh GitHub Actions di setiap push
-dan Pull Request (`.github/workflows/ci.yml`). Contoh uji manual API ada di `backend/requests.http`.
+Berisi 19 tes otomatis: unit test middleware `requireAuth`/`requireRole`, unit test validasi,
+dan tes regresi keamanan (role tidak bisa diselundupkan saat register, token palsu/`alg: none`
+ditolak, customer tidak bisa mengakses fitur admin, total checkout dihitung ulang di server).
+Contoh uji manual API ada di `backend/requests.http` dan `backend/requests-pesanan.http`.
+
+### Frontend (End-to-End / Playwright)
+
+```bash
+cd frontend
+npm run build
+npx playwright install chromium   # cukup sekali di komputer baru
+npm run test:e2e
+```
+
+Berisi pengujian end-to-end (`frontend/e2e/alur-utama.spec.js`) untuk alur utama customer:
+buka katalog → filter kategori → validasi & login → buat pesanan (stok berkurang) → cek
+halaman Pesanan Saya → verifikasi router guard menolak akses halaman admin, serta pengecekan
+skip link dan halaman 404. Seluruh tes backend dan E2E frontend dijalankan otomatis oleh GitHub
+Actions di setiap push dan Pull Request (`.github/workflows/ci.yml`).
+
+## Hasil Audit Kualitas (Web Vitals & WCAG 2.2)
+
+Pengukuran dilakukan langsung pada URL produksi (https://petalia-pink.vercel.app) menggunakan
+**Lighthouse** dan **Playwright PerformanceObserver** sebelum dan sesudah perbaikan:
+
+| Metrik / Audit | Sebelum | Sesudah | Kategori / Keterangan |
+|---|---:|---:|---|
+| Lighthouse Performance | 99 | **99** | Good |
+| Lighthouse Accessibility (WCAG 2.2) | 93 *(2 gagal)* | **100** *(0 gagal)* | Good (semua audit lolos) |
+| Lighthouse Best Practices | 100 | **100** | Good |
+| Lighthouse SEO | 82 *(2 gagal)* | **100** *(0 gagal)* | Good (`meta description` + `robots.txt`) |
+| **LCP** (Lighthouse Mobile / Real Browser) | 1,2 s / 2,56 s | **1,3 s / 1,80 s** | Good (< 2,5 s) |
+| **INP** (Real Interaksi Filter & Cari) | 32 ms | **32 ms** *(16–32 ms)* | Good (< 200 ms) |
+| **CLS** (Lighthouse / Real Browser) | 0 / 0 | **0 / 0,016** | Good (< 0,1) |
+| Total Blocking Time (TBT) | 50 ms | **20 ms** | Turun 60% |
+| Speed Index | 3,4 s | **2,7 s** | Lebih cepat 0,7 s |
+| Rantai Request API Awal (Longest Chain) | 3.885 ms | **1.960 ms** | Turun ~50% (`preconnect` + fetch paralel) |
+
+### Temuan yang Diperbaiki
+
+- **WCAG 2.2 — 1.4.3 Contrast (Minimum) (Level AA):** Kontras teks `.muted` (`#777` di latar `#fff`) sebelumnya hanya `4,47:1` (< `4,5:1`) dan gagal di Lighthouse; digelapkan ke `#595959` (`7,0:1`) serta aksen tombol/link ke `#a3124b`.
+- **WCAG 2.2 — 1.3.1 Info & Relationships (Level A):** Urutan heading di `KatalogView.vue` sebelumnya melompat `<h1>` → `<h3>` (gagal `heading-order`); diperbaiki menjadi `<h1>` → `<h2>`. Seluruh tabel ditambah `<caption class="visually-hidden">` dan `scope="col"`, serta seluruh `<label>` dihubungkan eksplisit dengan `for`/`id` dan `aria-describedby` untuk petunjuk password.
+- **WCAG 2.2 — 2.4.1 Bypass Blocks & 2.4.2 Page Titled (Level A):** Ditambahkan skip link *Lewati ke konten utama* (`#konten-utama`), `aria-label="Utama"` pada `<nav>`, dan pembaruan `document.title` unik di setiap perpindahan route SPA.
+- **WCAG 2.2 — 2.4.7 Focus Visible, 2.5.3 Label in Name, 2.5.8 Target Size, & 4.1.3 Status Messages (Level AA):** Indikator `:focus-visible` kontras tinggi (`outline: 3px solid #9c1449`), ukuran target interaktif minimal `24px` (`44px` di layar sentuh `@media (pointer: coarse)`), `aria-label` pembeda untuk tombol `Ubah`/`Hapus`/`Tandai Selesai` per baris, serta `role="alert"` pada semua pesan error.
+- **Core Web Vitals & SEO:** Pemanggilan `/products` dan `/categories` diubah menjadi paralel (`Promise.all`), ditambah `<link rel="preconnect">` ke API Railway, route code-splitting dengan dynamic `import()`, `<meta name="description">`, dan `frontend/public/robots.txt`.
 
 ## Akun Contoh
 

@@ -26,8 +26,7 @@ const pesanError = (err) =>
 async function muatData() {
   errorMuat.value = '';
   try {
-    produk.value = await api('/products');
-    kategori.value = await api('/categories');
+    [produk.value, kategori.value] = await Promise.all([api('/products'), api('/categories')]);
   } catch (err) {
     errorMuat.value = err.message;
   } finally {
@@ -136,24 +135,33 @@ onMounted(muatData);
 
     <p v-if="loading">Memuat data...</p>
     <div v-else-if="errorMuat">
-      <p class="error">{{ errorMuat }}</p>
+      <p class="error" role="alert">{{ errorMuat }}</p>
       <button type="button" @click="muatData">Coba lagi</button>
     </div>
 
     <template v-else>
       <h2>{{ editId ? 'Ubah Produk' : 'Tambah Produk' }}</h2>
       <form class="card" novalidate @submit.prevent="simpanProduk">
-        <label>Nama <input v-model="form.nama" maxlength="150" /></label>
-        <label>Harga <input v-model.number="form.harga" type="number" min="1" /></label>
-        <label>Stok <input v-model.number="form.stok" type="number" min="0" /></label>
-        <label>
-          Kategori
-          <select v-model="form.categoryId">
+        <div class="field">
+          <label for="produk-nama">Nama</label>
+          <input id="produk-nama" v-model="form.nama" maxlength="150" required />
+        </div>
+        <div class="field">
+          <label for="produk-harga">Harga</label>
+          <input id="produk-harga" v-model.number="form.harga" type="number" min="1" required />
+        </div>
+        <div class="field">
+          <label for="produk-stok">Stok</label>
+          <input id="produk-stok" v-model.number="form.stok" type="number" min="0" required />
+        </div>
+        <div class="field">
+          <label for="produk-kategori">Kategori</label>
+          <select id="produk-kategori" v-model="form.categoryId" required>
             <option value="" disabled>Pilih kategori</option>
             <option v-for="k in kategori" :key="k.id" :value="k.id">{{ k.nama }}</option>
           </select>
-        </label>
-        <p v-if="errorProduk" class="error">{{ errorProduk }}</p>
+        </div>
+        <p v-if="errorProduk" class="error" role="alert">{{ errorProduk }}</p>
         <button type="submit" :disabled="menyimpan">{{ editId ? 'Simpan' : 'Tambah' }}</button>
         <button v-if="editId" type="button" class="link" @click="resetProduk">Batal</button>
       </form>
@@ -161,8 +169,9 @@ onMounted(muatData);
       <h2>Daftar Produk</h2>
       <p v-if="produk.length === 0" class="muted">Belum ada produk.</p>
       <table v-else>
+        <caption class="visually-hidden">Daftar produk buket</caption>
         <thead>
-          <tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>
+          <tr><th scope="col">Nama</th><th scope="col">Kategori</th><th scope="col">Harga</th><th scope="col">Stok</th><th scope="col">Aksi</th></tr>
         </thead>
         <tbody>
           <tr v-for="p in produk" :key="p.id">
@@ -171,29 +180,36 @@ onMounted(muatData);
             <td>{{ rupiah(p.harga) }}</td>
             <td>Stok: {{ p.stok }}</td>
             <td>
-              <button type="button" @click="ubahProduk(p)">Ubah</button>
-              <button type="button" @click="hapusProduk(p)">Hapus</button>
+              <button type="button" :aria-label="`Ubah ${p.nama}`" @click="ubahProduk(p)">Ubah</button>
+              <button type="button" :aria-label="`Hapus ${p.nama}`" @click="hapusProduk(p)">Hapus</button>
             </td>
           </tr>
         </tbody>
       </table>
 
       <h2>{{ editKategoriId ? 'Ubah Kategori' : 'Tambah Kategori' }}</h2>
-      <form class="card" @submit.prevent="simpanKategori">
-        <label>Nama kategori <input v-model="namaKategori" maxlength="100" /></label>
-        <p v-if="errorKategori" class="error">{{ errorKategori }}</p>
+      <form class="card" novalidate @submit.prevent="simpanKategori">
+        <div class="field">
+          <label for="kategori-nama">Nama kategori</label>
+          <input id="kategori-nama" v-model="namaKategori" maxlength="100" required />
+        </div>
+        <p v-if="errorKategori" class="error" role="alert">{{ errorKategori }}</p>
         <button type="submit" :disabled="menyimpan">{{ editKategoriId ? 'Simpan' : 'Tambah' }}</button>
         <button v-if="editKategoriId" type="button" class="link" @click="resetKategori">Batal</button>
       </form>
 
       <p v-if="kategori.length === 0" class="muted">Belum ada kategori.</p>
       <table v-else>
+        <caption class="visually-hidden">Daftar kategori produk</caption>
+        <thead>
+          <tr><th scope="col">Nama Kategori</th><th scope="col">Aksi</th></tr>
+        </thead>
         <tbody>
           <tr v-for="k in kategori" :key="k.id">
             <td>{{ k.nama }}</td>
             <td>
-              <button type="button" @click="ubahKategori(k)">Ubah</button>
-              <button type="button" @click="hapusKategori(k)">Hapus</button>
+              <button type="button" :aria-label="`Ubah kategori ${k.nama}`" @click="ubahKategori(k)">Ubah</button>
+              <button type="button" :aria-label="`Hapus kategori ${k.nama}`" @click="hapusKategori(k)">Hapus</button>
             </td>
           </tr>
         </tbody>
