@@ -34,6 +34,20 @@ Desain lengkap (ERD, endpoint, halaman): [docs/DESAIN.md](docs/DESAIN.md)
 - **Keamanan:** password di-hash bcrypt, JWT, otorisasi per role (401/403), validasi Joi,
   `errorHandler` terpusat, header keamanan (helmet), batas percobaan login (rate limit)
 
+## Halaman
+
+| Route | Halaman | Akses |
+|---|---|---|
+| `/` | Katalog Buket | Publik |
+| `/login` | Login | Belum login |
+| `/register` | Daftar Akun | Belum login |
+| `/pesan` | Buat Pesanan | CUSTOMER |
+| `/pesanan-saya` | Pesanan Saya | CUSTOMER |
+| `/admin/produk` | Kelola Produk & Kategori | ADMIN |
+| `/admin/pesanan` | Kelola Pesanan | ADMIN |
+
+Route lain menampilkan halaman 404.
+
 ## Cara Menjalankan (lokal)
 
 Butuh Node.js 20+ dan MySQL (misalnya Laragon/XAMPP). Simpan proyek di path tanpa karakter
@@ -42,7 +56,8 @@ Butuh Node.js 20+ dan MySQL (misalnya Laragon/XAMPP). Simpan proyek di path tanp
 ### Backend
 
 ```bash
-cd backend
+git clone https://github.com/ripkiiuu/pwl26-proyek-akhir.git
+cd pwl26-proyek-akhir/backend
 npm install
 cp .env.example .env        # PowerShell: Copy-Item .env.example .env
 # isi DATABASE_URL dan JWT_SECRET di .env
@@ -128,9 +143,9 @@ Akun ini dibuat oleh `npm run db:seed` dan hanya untuk demo.
 
 | Anggota | Backend | Frontend | Lainnya |
 |---|---|---|---|
-| Muhammad Rifqy Habibi | fondasi repo, auth, middleware auth + role, checkout (transaksi) | Login, Register, Buat Pesanan, router guard | README |
-| Ade Ratu Safitri | CRUD kategori + produk | Katalog, Admin Produk & Kategori | screenshot laporan |
-| Sri Zul'aini Ulya | daftar/detail pesanan, ubah status | Pesanan Saya, Admin Pesanan | deploy, laporan PDF |
+| Muhammad Rifqy Habibi | fondasi repo, auth, middleware auth + role, checkout (transaksi) | Login, Register, Buat Pesanan, router guard | deploy, CI |
+| Ade Ratu Safitri | CRUD kategori + produk | Katalog, Admin Produk & Kategori | laporan PDF, tes audit |
+| Sri Zul'aini Ulya | daftar/detail pesanan, ubah status | Pesanan Saya, Admin Pesanan | README.md, audit kualitas |
 
 ## Struktur Folder
 
@@ -143,10 +158,12 @@ docs/       desain dan laporan PDF
 
 ## Pernyataan Penggunaan AI
 
-Setiap anggota mengisi barisnya sendiri dengan jujur. Versi yang lebih rinci ada di laporan PDF.
+AI digunakan sebagai alat bantu belajar. Setiap anggota mempelajari dan memeriksa hasilnya sesuai bagian masing-masing. Rincian per anggota juga ditulis di laporan PDF.
 
 | Anggota | Alat AI yang dipakai | Dipakai untuk bagian apa | Yang dicek, diuji, atau diubah sendiri |
 |---|---|---|---|
-| Muhammad Rifqy Habibi | _(diisi)_ | _(diisi)_ | _(diisi)_ |
-| Ade Ratu Safitri | _(diisi)_ | _(diisi)_ | _(diisi)_ |
-| Sri Zul'aini Ulya | _(diisi)_ | _(diisi)_ | _(diisi)_ |
+| Muhammad Rifqy Habibi | Claude | Penjelasan konsep dan langkah pengerjaan, disertai contoh kode sebagai referensi untuk auth, checkout, halaman terkait, serta konfigurasi deploy dan CI | Menguji login, hak akses, dan checkout; memeriksa hasil deploy dan pipeline CI |
+| Ade Ratu Safitri | Claude | Penjelasan konsep dan langkah pengerjaan, disertai contoh kode sebagai referensi untuk CRUD kategori dan produk; bantuan bahan laporan dan tes audit | Menguji tambah, ubah, dan hapus data; mencocokkan isi laporan dengan aplikasi |
+| Sri Zul'aini Ulya | Claude | Penjelasan konsep dan langkah pengerjaan, disertai contoh kode sebagai referensi untuk fitur pesanan; bantuan menyusun README.md dan audit kualitas | Menguji daftar pesanan dan ubah status; mencocokkan README dengan kode |
+
+Link website: https://petalia-pink.vercel.app/
