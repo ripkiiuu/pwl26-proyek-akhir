@@ -13,8 +13,8 @@ mengelola kategori, produk, dan status pesanan.
 
 ## Link Aplikasi
 
-- Frontend: _(diisi setelah deploy)_
-- API: _(diisi setelah deploy)_ (cek: `<url-api>/api/health`)
+- Frontend: https://petalia-pink.vercel.app
+- API: https://petalia-api-production.up.railway.app (cek: https://petalia-api-production.up.railway.app/api/health)
 
 Panduan deploy langkah demi langkah: [docs/DEPLOY.md](docs/DEPLOY.md)
 
